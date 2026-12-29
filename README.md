@@ -52,7 +52,7 @@ Application data and credentials are stored in the OS configuration directory (`
 
 - Rust 1.88 or newer (edition 2024)
 - Linux only: system libraries required by iced/winit (X11, Wayland, xkbcommon)
-- Packaging only: `appimagetool` for Linux (downloaded automatically by the script), `makensis` for Windows, and `cargo-xwin` when cross-compiling the Windows installer from Linux
+- Packaging only: Docker for the Linux AppImage, `makensis` for Windows, and `cargo-xwin` when cross-compiling the Windows installer from Linux
 
 On Ubuntu/Debian, the Linux build dependencies are:
 
@@ -74,11 +74,12 @@ cargo test --locked
 ### Linux AppImage
 
 ```sh
-bash scripts/fetch-ffmpeg.sh
-bash scripts/build-appimage.sh
+bash scripts/build-appimage-docker.sh
 ```
 
-The output is written to `dist/Chimikaa-<version>-x86_64.AppImage`.
+This builds the AppImage inside Ubuntu 22.04 via Docker (glibc 2.35), so it also runs on distributions with an older glibc than the host. The script fetches FFmpeg, the Rust toolchain, and `appimagetool` automatically. The output is written to `dist/Chimikaa-<version>-x86_64.AppImage`.
+
+`bash scripts/build-appimage.sh` remains available for a native host build; the resulting AppImage requires the host's glibc or newer.
 
 ### Windows installer
 
@@ -93,9 +94,14 @@ On Windows, run the same commands in Git Bash with the MSVC toolchain and NSIS i
 
 `scripts/fetch-ffmpeg.sh` downloads static FFmpeg builds into `assets/ffmpeg/` for both platforms. The binaries are not committed to the repository; the release packages bundle FFmpeg together with its license files.
 
-### Continuous integration
+### Release
 
-The workflow in `.github/workflows/build.yml` runs formatting, linting, and tests, then builds the Linux AppImage and Windows installer and uploads them as workflow artifacts.
+There is no CI workflow; builds are run locally and published manually:
+
+1. Run the checks above.
+2. Build the AppImage with `bash scripts/build-appimage-docker.sh`.
+3. Build the Windows installer with `bash scripts/build-windows-installer.sh`.
+4. Create a GitHub release with a tag matching the `Cargo.toml` version (for example `v0.1.0`) and attach `dist/Chimikaa-<version>-x86_64.AppImage` and `dist/Chimikaa-Setup-<version>.exe`.
 
 ## Project structure
 
@@ -110,14 +116,14 @@ src/
   service/         # auth, TIDAL API, downloads, metadata, ffmpeg, storage (no iced)
   error.rs         # AppError and localized Failure types
 assets/            # Inter fonts, Lucide icons, application icon, FFmpeg (gitignored)
-packaging/         # AppRun, .desktop entry, and NSIS script
-scripts/           # FFmpeg fetch, AppImage build, and Windows installer build
+packaging/         # AppRun, .desktop entry, NSIS script, and AppImage Dockerfile
+scripts/           # FFmpeg fetch, AppImage builds, and Windows installer build
 ```
 
 ## Known limitations
 
 - Release targets are x86_64 Linux (AppImage) and x86_64 Windows (NSIS installer).
-- Local AppImage builds use the host system's glibc. CI builds on Ubuntu 22.04 for broader compatibility; release artifacts should be built there.
+- Release AppImages are built with Docker on Ubuntu 22.04 and require glibc 2.35 or newer. Distros with an older glibc (for example Ubuntu 20.04) are not supported.
 - The queue processes one large item (album, playlist, or artist) at a time, with up to three tracks in parallel inside that item.
 - Network flows are not covered by automated tests. Manual verification is performed against a real TIDAL account (device login and Max downloads).
 - Only stereo audio is supported. Dolby Atmos downloads and music videos are not included.

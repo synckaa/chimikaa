@@ -1,0 +1,21 @@
+# Build environment for the Linux AppImage on Ubuntu 22.04 (glibc 2.35),
+# so the resulting binary runs on distros newer than the host's glibc.
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        build-essential ca-certificates curl file pkg-config python3 \
+        libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-dev \
+        libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
+        libxcb-randr0-dev libxcb-xinput-dev libxcb-icccm4-dev libxcb-image0-dev \
+        libxcb-keysyms1-dev libxcb-xkb-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV RUSTUP_HOME=/usr/local/rustup \
+    CARGO_HOME=/usr/local/cargo \
+    PATH=/usr/local/cargo/bin:$PATH
+
+RUN curl -fsSL https://sh.rustup.rs \
+    | sh -s -- -y --profile minimal --default-toolchain stable
