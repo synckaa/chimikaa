@@ -1,0 +1,30 @@
+# Rust build output
+/target/
+
+# Packaging output (AppImage, AppDir, NSIS installer)
+/dist/
+
+# FFmpeg binaries fetched by scripts/fetch-ffmpeg.sh (GPLv3, not committed)
+/assets/ffmpeg/
+
+# Local project notes
+/aturan-ui-sage.md
+/cleancode.md
+
+# Local tooling / agent state
+/.opencode/
+/.impeccable/config.local.json
+
+# Environment and logs
+.env
+.env.*
+*.log
+
+# OS and editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*~

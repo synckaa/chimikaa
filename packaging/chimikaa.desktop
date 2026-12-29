@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Chimikaa
+Comment=Download Tidal music in the best quality
+Comment[id]=Unduh musik Tidal dalam kualitas terbaik
+Exec=chimikaa
+Icon=chimikaa
+Terminal=false
+Categories=AudioVideo;Audio;Utility;
+StartupWMClass=chimikaa
