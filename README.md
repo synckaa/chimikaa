@@ -59,7 +59,7 @@ On Ubuntu/Debian, the Linux build dependencies are:
 ```sh
 sudo apt-get install -y pkg-config libxkbcommon-dev libxkbcommon-x11-dev \
   libwayland-dev libx11-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev \
-  libxcb-xfixes0-dev libxcb-randr0-dev libxcb-xinput0-dev libxcb-icccm4-dev \
+  libxcb-xfixes0-dev libxcb-randr0-dev libxcb-xinput-dev libxcb-icccm4-dev \
   libxcb-image0-dev libxcb-keysyms1-dev libxcb-xkb-dev
 ```
 
